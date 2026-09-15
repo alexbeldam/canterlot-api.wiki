@@ -35,4 +35,5 @@
 
 **Reference**
 - [Non-Functional Requirements](Non-Functional-Requirements)
+- [Embedding vs Extracting Data](Embedding-vs-Extracting-Related-Data)
 - [Progress & Roadmap](Progress-and-Roadmap)

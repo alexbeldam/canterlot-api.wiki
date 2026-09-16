@@ -49,4 +49,5 @@ This wiki is the permanent home for the cross-cutting business rules, non-functi
 
 - [Non-Functional Requirements](Non-Functional-Requirements)
 - [Embedding vs Extracting Related Data](Embedding-vs-Extracting-Related-Data)
+- [Transactional Writes vs CAS](Transactional-Writes-vs-CAS)
 - [Progress and Roadmap](Progress-and-Roadmap)

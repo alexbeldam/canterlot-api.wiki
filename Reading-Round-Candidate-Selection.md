@@ -1,6 +1,6 @@
 # Reading Round Candidate Selection
 
-**Status: Not started**
+**Status: Implemented**
 
 ## Rule
 

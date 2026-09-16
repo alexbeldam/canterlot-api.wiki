@@ -1,6 +1,6 @@
 # Book Re-Eligibility and Familiarity Weighting
 
-**Status: Not started**
+**Status: Partially implemented**
 
 Two distinct facts feed reading-round candidate selection: whether the club as a whole has already read a book together, and whether an individual member has personally read it. They get different treatment: one is a presence-gated exclusion that can decay away, the other is a soft weighting nudge that never fully excludes anything.
 
@@ -22,4 +22,4 @@ The penalty floors at a minimum multiplier, guaranteeing the weight is never ful
 
 ## Current state
 
-The personal reading-history data this depends on already exists and is unblocked. What remains is the hard club-level exclusion itself, which needs a new durable field tracking completed books per club, and the weighting and display work, both of which need the reading-round domain to exist first.
+Both halves described above are implemented and feed round-starting today: the hard club-level exclusion is a majority-of-current-finishers aggregation over each club's round completions (decaying automatically as members leave, per the rule above), and the familiarity penalty is applied in the candidate weighting formula (see [Reading Round Candidate Selection](Reading-Round-Candidate-Selection)). What remains is the display work: exposing the completed/excluded state as a field and filter on the club catalog view, which hasn't been built yet.

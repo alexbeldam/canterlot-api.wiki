@@ -1,6 +1,6 @@
 # Reading Round Deadlines and Reminder Emails
 
-**Status: Not started**
+**Status: Partially implemented**
 
 ## Rule
 
@@ -17,6 +17,10 @@ Reminder emails fire twice per round with a deadline: once the day before it exp
 Delivery mechanism: a cron-triggered internal endpoint, not an in-process scheduler. An external daily cron calls a protected internal endpoint, which scans active rounds with a deadline falling exactly tomorrow or exactly today and sends the corresponding reminder. This avoids an in-process scheduler dependency and works with any deploy target, including one that scales to zero or runs multiple replicas.
 
 The internal endpoint is protected by a shared-secret header check, not a normal user bearer token, since this isn't a user action. Each round tracks whether each reminder has already been sent, so a cron re-run never double-sends.
+
+## Current state
+
+Starting a round accepts and stores the optional deadline (preset or custom target date) exactly as described above. The reminder emails themselves (the cron-triggered internal endpoint, the day-before/day-of sends, and the per-round sent-flags) are not built yet.
 
 ## Dependency
 

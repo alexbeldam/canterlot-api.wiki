@@ -9,13 +9,13 @@ Current build status across every domain, current as of this page's last update.
 | Auth | 75% |
 | Club | 93% |
 | Catalog | 79% |
-| Reading Session | 0% |
+| Reading Session | 17% |
 | Voting | 0% |
 | User | 50% |
 | Notification | 0% |
 | Tier | 0% |
 | Badge | 25% |
-| **Total** | **62%** |
+| **Total** | **63%** |
 
 ## Auth
 
@@ -80,7 +80,7 @@ Current build status across every domain, current as of this page's last update.
 
 | Capability | Status |
 |---|---|
-| Start a reading round | Not started |
+| Start a reading round | Done |
 | View current reading session | Not started |
 | Track reading progress | Not started |
 | Mark book as finished (current round) | Not started |
@@ -138,4 +138,4 @@ See [Badges: Bonus and Achievement](Badges-Bonus-and-Achievement) for detail.
 
 ## Dependency note
 
-Reading Session and Voting are the two domains with no implementation yet, and most of what remains in Catalog (re-eligibility, familiarity weighting) and Notification (book-decided, voting-opens triggers) is blocked on them. Building these two domains unblocks the largest share of remaining work across the rest of the product.
+Reading Session now has round-starting in place (selection, weighting, and the curated finalize step); the rest of the domain (viewing/tracking the current session, marking it finished, cancelling it, and the deadline reminder cron) and all of Voting remain unbuilt. Most of what remains in Catalog (re-eligibility's catalog-view exposure) and Notification (book-decided, voting-opens triggers) is still blocked on Voting and the rest of Reading Session. Building those out unblocks the largest share of remaining work across the rest of the product.

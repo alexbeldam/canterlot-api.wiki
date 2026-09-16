@@ -36,4 +36,5 @@
 **Reference**
 - [Non-Functional Requirements](Non-Functional-Requirements)
 - [Embedding vs Extracting Data](Embedding-vs-Extracting-Related-Data)
+- [Transactional Writes vs CAS](Transactional-Writes-vs-CAS)
 - [Progress & Roadmap](Progress-and-Roadmap)

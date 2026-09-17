@@ -9,13 +9,13 @@ Current build status across every domain, current as of this page's last update.
 | Auth | 75% |
 | Club | 93% |
 | Catalog | 79% |
-| Reading Session | 17% |
+| Reading Session | 50% |
 | Voting | 0% |
 | User | 50% |
 | Notification | 0% |
 | Tier | 0% |
 | Badge | 25% |
-| **Total** | **63%** |
+| **Total** | **66%** |
 
 ## Auth
 
@@ -82,8 +82,8 @@ Current build status across every domain, current as of this page's last update.
 |---|---|
 | Start a reading round | Done |
 | View current reading session | Not started |
-| Track reading progress | Not started |
-| Mark book as finished (current round) | Not started |
+| Track reading progress | Done |
+| Mark book as finished (current round) | Done |
 | Modify, complete, or cancel the current session | Not started |
 | Send reading round reminders (internal cron) | Not started |
 
@@ -138,4 +138,4 @@ See [Badges: Bonus and Achievement](Badges-Bonus-and-Achievement) for detail.
 
 ## Dependency note
 
-Reading Session now has round-starting in place (selection, weighting, and the curated finalize step); the rest of the domain (viewing/tracking the current session, marking it finished, cancelling it, and the deadline reminder cron) and all of Voting remain unbuilt. Most of what remains in Catalog (re-eligibility's catalog-view exposure) and Notification (book-decided, voting-opens triggers) is still blocked on Voting and the rest of Reading Session. Building those out unblocks the largest share of remaining work across the rest of the product.
+Reading Session now has round-starting in place (selection, weighting, and the curated finalize step), along with progress tracking and marking a book finished, including the auto-close that fires once every current member has finished; the rest of the domain (viewing the current session as a whole, manually completing or cancelling it, and the deadline reminder cron) and all of Voting remain unbuilt. Most of what remains in Catalog (re-eligibility's catalog-view exposure) and Notification (book-decided, voting-opens triggers) is still blocked on Voting and the rest of Reading Session. Building those out unblocks the largest share of remaining work across the rest of the product.

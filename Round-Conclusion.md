@@ -1,6 +1,6 @@
 # Round Conclusion
 
-**Status: Not started**
+**Status: Partially implemented**
 
 ## Rule
 

@@ -68,18 +68,20 @@ independent ones.
 
 `repositories/beanie/transactions.py` wraps the
 `client.start_session()` / `session.with_transaction(...)` boilerplate so a
-repository method doesn't hand-roll it per call. Three variants, all keyed
-off a `Document` subclass (used only to reach `.get_pymongo_collection().database.client`):
+repository method doesn't hand-roll it per call. All three variants resolve
+the client the same way, internally, from `BEANIE_DOCUMENT_MODELS[0]` (every
+Beanie document is initialized against the same client, see `bootstrap_beanie`),
+so the decorator itself takes no argument:
 
-- **`@transactional(Model)`**: runs the body in a transaction and returns
+- **`@transactional`**: runs the body in a transaction and returns
   whatever it returns. Any exception aborts the transaction and propagates
   to the caller unchanged. Use this when there's no expected-conflict branch
   to distinguish from an unhandled bug.
-- **`@transactional_or_false(Model)`**: same, but a raised
+- **`@transactional_or_false`**: same, but a raised
   `TransactionError` subclass is caught and turned into `return False`
   instead of propagating. Use this for a `bool`-returning repository method
   where "the precondition didn't hold" is a legitimate outcome, not a bug.
-- **`@transactional_or_none(Model)`**: same idea for a method that
+- **`@transactional_or_none`**: same idea for a method that
   otherwise returns `T`; a `TransactionError` becomes `None` instead of `T`.
 
 ### How to use one going forward
@@ -87,7 +89,7 @@ off a `Document` subclass (used only to reach `.get_pymongo_collection().databas
 1. Give the decorated method an `AsyncClientSession` as its first parameter
    after `self` (the decorator injects it, so callers never pass it):
    ```python
-   @transactional_or_false(ClubMembershipModel)
+   @transactional_or_false
    async def transfer_ownership(
        self,
        session: AsyncClientSession,
@@ -97,8 +99,8 @@ off a `Document` subclass (used only to reach `.get_pymongo_collection().databas
    ```
    The public signature callers see (and what the `ClubMembershipRepository`
    interface declares) omits `session` and returns `bool`/`T | None`: that
-   translation is exactly what the decorator's `ParamSpec`/`Concatenate`
-   typing encodes.
+   translation is exactly what the decorator's PEP 695 generic
+   (`[S, T, **P]`) and `Concatenate` typing encodes.
 2. **Pass `session=session` to every Beanie call inside the body.** A write
    or read that omits it runs outside the transaction and defeats the whole
    point. Nothing enforces this at the type level, so check it by hand on

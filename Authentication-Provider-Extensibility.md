@@ -15,7 +15,7 @@ DELETE /users/me/auth-providers/{provider}
 
 ## Design
 
-Each provider implements a common verification interface, with one implementation class per provider, collected by a single provider factory. Adding a third provider means adding one new enum member and one new implementation class, nothing else.
+Each provider implements a common verification interface, with one implementation class per provider, collected by a single provider factory. Adding a third provider means adding one new enum member and one new implementation class, registering it in the provider factory, and adding its credentials to the gateway settings. No routes, models, or schema change.
 
 The verification interface supports both ID-token flows (which ignore a redirect URI) and OAuth2 authorization-code flows (which require one) without a divergent method signature per flow type, so both flow styles fit the same abstraction.
 

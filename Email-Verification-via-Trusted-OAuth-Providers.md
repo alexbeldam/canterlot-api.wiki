@@ -19,4 +19,4 @@ A provider added in the future that cannot offer this same guarantee (no equival
 
 ## Current state
 
-Both providers already enforce the credential-level guarantee this rule depends on. The consuming side, actually flipping the account's verification status on creation or on a matching link, is not implemented for either provider yet. Implementing it once, provider-agnostically, covers both existing providers and any future one that maintains the same invariant.
+Both providers already enforce the credential-level guarantee this rule depends on. The consuming side, actually flipping the account's verification status on creation or on a matching link, is not implemented for either provider yet: the only places that mark an email verified today are confirming a verification code and completing a password reset. Implementing it once, provider-agnostically, covers both existing providers and any future one that maintains the same invariant.

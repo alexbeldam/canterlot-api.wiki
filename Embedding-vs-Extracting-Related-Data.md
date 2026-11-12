@@ -31,6 +31,24 @@ This page is the checklist for that decision. It applies going forward, at desig
 5. **If none of the signals apply, embed it**, and note in the code or the issue what would flip the decision later, so a future reviewer does not have to re-derive the reasoning from scratch.
 6. **Re-evaluate an existing embedded relationship only when a new use case's acceptance criteria actually introduce one of the extraction signals against it**, not preemptively, and not on a fixed schedule.
 
+## Worked examples in this codebase
+
+Four relationships have been extracted into their own top-level collections, each following the shape in step 4 above:
+
+- `read_books` (`ReadBookModel`): one document per user and book, indexed uniquely on the pair, with the rating stored on it.
+- `club_memberships` (`ClubMembershipModel`): membership, pending join requests, and bans, extracted from the club document.
+- `catalog_entries` (`CatalogEntryModel`): a club's book suggestions, extracted from the club document.
+- `round_completions` (`RoundCompletionModel`): one document per member who finished a round's book.
+
+Bounded lists that stay embedded on purpose: a round's `candidate_pool` (capped at five), and a user's `linked_providers`, `badges`, and `refresh_tokens`.
+
+## Reference convention: `Link` fields
+
+Every cross-collection reference is declared as a Beanie `Link[...]`, stored as a DBRef, with unique and compound indexes written against `"<field>.$id"` (for example the catalog entry's club and book pair, or a round completion's round and user pair). Read the id back with `canterlot.hoodie.link_id(...)`, which accepts a `Link` or a fetched document (see [Hoodie ODM Extension](Hoodie-ODM-Extension)).
+
+- The reverse side of a relationship is a `BackLink` field: read-only, excluded from serialization, and tied to its forward field with `original_field`. It is never written.
+- A reference stays a raw `PydanticObjectId` only when it is not a standalone relationship to be fetched or queried through: `ClubModel.protected_former_owner_id`, `RoundModel.last_completed_by` (a write-lock marker, see [Transactional Writes vs CAS](Transactional-Writes-vs-CAS)), and the keys of a user's per-club email opt-out map. Default to a `Link` for anything else.
+
 ## Applies to
 
 Any new one-to-many or many-to-many relationship between two Beanie documents, evaluated at the point a use case introduces or extends it.

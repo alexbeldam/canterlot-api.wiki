@@ -6,12 +6,12 @@ Current build status across every domain, current as of this page's last update.
 
 | Domain | Completion |
 |---|---|
-| Auth | 75% |
-| Club | 93% |
+| Auth | 80% |
+| Club | 81% |
 | Catalog | 79% |
-| Reading Session | 50% |
+| Reading Session | 43% |
 | Voting | 0% |
-| User | 50% |
+| User | 67% |
 | Notification | 0% |
 | Tier | 0% |
 | Badge | 25% |
@@ -35,7 +35,7 @@ Current build status across every domain, current as of this page's last update.
 | Change email | Not started |
 | Change password | Done |
 | Manage avatar selection | Done |
-| Log out of all devices | Not started |
+| Log out of all devices | Done |
 | Link Gravatar account | Done |
 | Freeze (deactivate) account | Not started |
 | Delete account | Not started |
@@ -63,6 +63,7 @@ Current build status across every domain, current as of this page's last update.
 | Ban a member | Done |
 | Dissolve and delete a club | Done |
 | View & revoke a club's invites | Not started |
+| Let an owner leave a club (auto-transfer or dissolve) | Not started |
 
 ## Catalog
 
@@ -86,6 +87,7 @@ Current build status across every domain, current as of this page's last update.
 | Mark book as finished (current round) | Done |
 | Modify, complete, or cancel the current session | Not started |
 | Send reading round reminders (internal cron) | Not started |
+| Send round-finalization engagement emails (draw-decided, voting-open) | Not started |
 
 See [Reading Round Candidate Selection](Reading-Round-Candidate-Selection), [Round Conclusion](Round-Conclusion), and [Reading Round Deadlines and Reminder Emails](Reading-Round-Deadlines-and-Reminder-Emails) for the design behind this domain.
 
@@ -107,7 +109,7 @@ See [Vote Tally System](Vote-Tally-System) for the design behind this domain.
 | View own profile | Done |
 | View another user's profile | Done |
 | View read-books history | Done |
-| Remove a book from read-books history | Not started |
+| Remove a book from read-books history | Done |
 | List my clubs | Not started |
 | Search users (typeahead) | Not started |
 
@@ -135,6 +137,13 @@ See [Account Tiers and Usage Limits](Account-Tiers-and-Usage-Limits) for the des
 | Achievement badges | Not started |
 
 See [Badges: Bonus and Achievement](Badges-Bonus-and-Achievement) for detail.
+
+## Known gaps against Done rows
+
+- **Reset password** is marked Done, but its reset token is not yet single-use ([#195](https://github.com/alexbeldam/canterlot-api/issues/195)).
+- **Leave a club** is marked Done, but an owner cannot leave directly; the owner-leave flow is tracked in the row above.
+- **View book details** is marked Done, but its two endpoints currently accept unauthenticated requests ([#207](https://github.com/alexbeldam/canterlot-api/issues/207)). See [Annas-Archive Legal Risk Posture](Annas-Archive-Legal-Risk-Posture).
+- **Finalizing a round by vote** moves the round into a `VOTING` state, but no endpoint casts or tallies votes, and no endpoint cancels a round, so such a round cannot end and its club cannot start another. This resolves once the Voting domain and the "modify, complete, or cancel" row are built.
 
 ## Dependency note
 

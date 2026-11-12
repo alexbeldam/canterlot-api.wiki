@@ -11,8 +11,9 @@ Cross-cutting requirements the API is held to, independent of any single feature
 - Access tokens are short-lived.
 - Authentication endpoints implement rate limiting (see [Rate Limiting on Authentication Endpoints](Rate-Limiting-on-Authentication-Endpoints)).
 - Sensitive endpoints require authentication.
-- Verification codes are invalidated after successful use.
+- Verification codes are invalidated after successful use, expire on their own (a TTL index purges them), and are invalidated after a limited number of wrong attempts (five by default).
 - Verification codes are stored securely, hashed rather than in plaintext.
+- Refresh tokens are revocable server-side, individually (log out) or all at once (log out of all devices, or on password change). See [Sessions, Tokens and Cookies](Sessions-Tokens-and-Cookies).
 
 ## Privacy
 
@@ -27,14 +28,15 @@ Cross-cutting requirements the API is held to, independent of any single feature
 - Duplicate usernames are handled gracefully.
 - Duplicate emails are prevented.
 - Failed provider linking never partially modifies account state.
-- SMTP failures never crash the application.
+- Email delivery failures never crash the application or fail the action that triggered the email.
+- Every business error returns one consistent envelope (see [Error Handling and Error Codes](Error-Handling-and-Error-Codes)).
 
-## SMTP Integration
+## Email Integration
 
-- The application integrates with an SMTP client abstraction.
-- Email delivery is encapsulated behind a service interface, allowing the underlying provider to be replaced without affecting business logic.
-- A configurable dry-run mode is supported: emails are composed normally, delivery is skipped, and verification codes remain available for development and testing.
-- Production mode requires valid SMTP credentials.
+- Email is delivered through the Resend HTTP API (see [Email Infrastructure and Policy](Email-Infrastructure-and-Policy)).
+- Email delivery is encapsulated behind a client interface, allowing the underlying provider to be replaced without affecting business logic.
+- A configurable dry-run mode is supported and is the default: emails are composed normally and logged, delivery is skipped, and the context a developer needs (such as verification codes) stays visible in the logs.
+- With dry-run off, real delivery requires a Resend API key. Without one, sends are skipped with a warning.
 
 ## Performance
 
@@ -45,7 +47,7 @@ Cross-cutting requirements the API is held to, independent of any single feature
 ## Maintainability
 
 - Authentication providers are implemented independently of one another, following the pattern in [Authentication Provider Extensibility](Authentication-Provider-Extensibility).
-- Email delivery is abstracted similarly: a shared dispatch interface with interchangeable senders (a real SMTP/provider sender and a dry-run sender for non-production environments).
+- Email delivery is abstracted similarly: a shared dispatch interface with interchangeable clients (a Resend client, a dry-run client, and a disabled client).
 - Provider-specific logic is never duplicated throughout the application.
 
 ## Extensibility
@@ -59,6 +61,10 @@ Cross-cutting requirements the API is held to, independent of any single feature
 - The generated-avatar seed is always present regardless of whether a provider avatar is set, and is the single source of truth for the account's generated look in every context, both the primary "no photo" state and the frontend's broken-image fallback alike.
 - For provider-backed avatars (Google, Gravatar), the stored value is the imported image URL.
 - Only one avatar source is active at a time.
+- **Search consistency:** a write to a search-indexed entity does not return until the change is searchable, so a caller never observes a write as done while a search would still miss it (see [Hoodie ODM Extension](Hoodie-ODM-Extension)).
+- **Multi-document atomicity:** an operation that must keep several documents consistent runs in a real Mongo transaction, which requires a replica set (see [Transactional Writes vs CAS](Transactional-Writes-vs-CAS)).
+- **Uniqueness:** usernames, club slugs, book ISBNs (partial unique indexes), a user's linked provider identities, and a club's catalog entries (one per book) are enforced by unique indexes, not only by application checks.
+- **Expiry:** invites and verification codes carry TTL indexes, so Mongo itself purges them once expired.
 
 ## Monetization Extensibility
 

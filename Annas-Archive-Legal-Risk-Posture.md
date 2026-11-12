@@ -15,9 +15,13 @@ These reduce discovery probability, not liability if discovered:
 
 Neither fact changes what the backend actually does: proactively query, score, and pre-select a specific link to a specific piracy-adjacent aggregator, for every suggested book, before anyone asks.
 
+**Current deviation:** `GET /v1/books/{identifier}` returns the stored links and today does not require an access token, so mitigating fact 1 does not hold for that route until [#207](https://github.com/alexbeldam/canterlot-api/issues/207) ships. When it does, links are gated by authentication; they are still not scoped to club membership, because book records are global and the route has no club in its path.
+
 ## Standing constraint
 
 This reasoning is only as strong as every future feature respecting the same authentication boundary. A public club-preview page, server-side-rendered social-share metadata, or any public search or discovery feature that leaks catalog entries would reopen the crawler-discovery vector this posture depends on. Any future feature touching public visibility of catalog or book data must revisit this note before shipping.
+
+How candidates are scored, which mirrors are used, and what is stored is described in [Catalog and Book Pipeline](Catalog-and-Book-Pipeline).
 
 ## Harm reduction shipped
 

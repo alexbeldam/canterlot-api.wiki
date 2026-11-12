@@ -2,7 +2,15 @@
 
 A map of every implemented, documented route on the Canterlot API, grouped by resource. All paths are relative to the API root (`https://api.canterlot.com.br/v1` in production). For full request/response schemas, use the live Swagger UI at `/docs`; this page is a static index of what exists and what each route does.
 
-Internal-only routes (health checks, provider webhooks, the background job monitor, and legacy aliases kept for backward compatibility) are omitted, since they aren't part of the documented client-facing surface.
+Internal-only routes (health checks, provider webhooks, the background job monitor, and legacy aliases kept for backward compatibility) are omitted from the tables below, since they aren't part of the documented client-facing surface. They are described in [Webhooks and Operations](Webhooks-and-Operations).
+
+Related pages: [Error Handling and Error Codes](Error-Handling-and-Error-Codes) for the error envelope and every error code, and [Sessions, Tokens and Cookies](Sessions-Tokens-and-Cookies) for how authentication state travels.
+
+## Conventions
+
+- **Pagination:** list endpoints take `page` (from 1) and `limit` (default 20, maximum 100) query parameters, plus a sort direction that defaults to descending, and return a page envelope with the items, `total_pages`, `has_next`, and `has_previous`. A few endpoints override the defaults (external book search defaults to 5 per page, maximum 40).
+- **Status codes carry the outcome.** Where one route can succeed in distinguishable ways it returns distinct codes, for example `200` versus `201` when an OAuth sign-in logs in versus creates an account, or when a book suggestion already existed; and `200` versus `202` when accepting an invite joins immediately versus lands in the pending-approval queue.
+- **`Location` header:** every `201 Created` response sets `Location` to the new resource's canonical path (for example `/v1/clubs/{slug}`).
 
 ## Authentication
 
@@ -10,7 +18,8 @@ Internal-only routes (health checks, provider webhooks, the background job monit
 |---|---|---|
 | POST | `/auth/sessions` | Log in with a password or an OAuth provider credential, creating a session. |
 | PUT | `/auth/sessions/me` | Exchange a refresh token for a new access token. |
-| DELETE | `/auth/sessions/me` | Log out, ending the current session. |
+| DELETE | `/auth/sessions/me` | Log out, ending the current session. Always returns `204`, even with no valid session. |
+| DELETE | `/auth/sessions` | Log out of all devices, revoking every refresh token. Requires a valid refresh cookie. |
 | POST | `/auth/resets` | Request a password reset code by email. |
 | POST | `/auth/resets/sessions` | Validate a submitted password reset code. |
 | GET | `/auth/resets/sessions/me` | Check the status of an in-progress password reset. |
@@ -36,6 +45,7 @@ Internal-only routes (health checks, provider webhooks, the background job monit
 | DELETE | `/users/me/auth-providers/{provider}` | Disconnect a linked authentication provider. |
 | GET | `/users/me/read-books` | List the caller's personal reading history. |
 | PUT | `/users/me/read-books/{identifier}` | Mark a book as read, optionally with a rating. |
+| DELETE | `/users/me/read-books/{identifier}` | Remove a book from the caller's reading history. |
 
 ## Clubs
 
@@ -62,8 +72,19 @@ Internal-only routes (health checks, provider webhooks, the background job monit
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/clubs/{club_slug}/catalog` | Suggest a book to the club's catalog. |
-| GET | `/clubs/{club_slug}/catalog` | View the club's catalog. |
-| DELETE | `/clubs/{club_slug}/catalog/{identifier}` | Remove a book from the catalog. |
+| GET | `/clubs/{club_slug}/catalog` | View the club's catalog. Optional `q` does a fuzzy Atlas Search over titles and authors and orders by relevance (it cannot be combined with `sort_by`, which returns `422`). |
+| DELETE | `/clubs/{club_slug}/catalog/{identifier}` | Remove a book from the catalog. Blocked while the book is in the active round. |
+
+## Reading Rounds
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/clubs/{club_slug}/rounds` | Start a reading round (random draw or curated). Returns `201` with `Location` set to `/v1/clubs/{club_slug}/round`. |
+| PATCH | `/clubs/{club_slug}/round` | Finalize a curated round by draw or by vote. |
+| GET | `/clubs/{club_slug}/round/progress` | List current members and whether each has finished the round's book. Any club member may read it. |
+| PUT | `/clubs/{club_slug}/round/me` | Mark the caller as finished with the round's book, optionally with a rating. Returns `204`. |
+
+There is no endpoint yet for reading the current round as a whole, so the `Location` returned by round creation does not resolve to a `GET` today.
 
 ## Books
 
@@ -72,6 +93,8 @@ Internal-only routes (health checks, provider webhooks, the background job monit
 | GET | `/books/external` | Search an external book database. |
 | GET | `/books/external/{identifier}` | View details for a book from the external database. |
 | GET | `/books/{identifier}` | View details for a book already known to Canterlot. |
+
+Currently `GET /books/external/{identifier}` and `GET /books/{identifier}` do not require an access token, while `GET /books/external` does. Requiring one on both is tracked in [#207](https://github.com/alexbeldam/canterlot-api/issues/207).
 
 ## Invitations
 
@@ -84,5 +107,7 @@ Internal-only routes (health checks, provider webhooks, the background job monit
 
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/unsubscribe` | Programmatic one-click unsubscribe (email client `List-Unsubscribe-Post`). |
-| GET | `/unsubscribe` | Browser-driven unsubscribe from a link in an email. |
+| POST | `/unsubscribe?token=...` | Programmatic one-click unsubscribe (email client `List-Unsubscribe-Post`). The body must be the form field `List-Unsubscribe=One-Click`, otherwise `400`. |
+| GET | `/unsubscribe?token=...` | Browser-driven unsubscribe from a link in an email. Redirects (`303`) to the frontend's `/unsubscribed` page with the scope and status in the query string. |
+
+See [Email Infrastructure and Policy](Email-Infrastructure-and-Policy) for how unsubscribe tokens and scopes work.

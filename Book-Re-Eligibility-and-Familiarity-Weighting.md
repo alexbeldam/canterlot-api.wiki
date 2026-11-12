@@ -22,4 +22,6 @@ The penalty floors at a minimum multiplier, guaranteeing the weight is never ful
 
 ## Current state
 
+One gap against the rule above: the exclusion aggregates every round completion recorded for the club and does not look at the round's status. A book is therefore excluded as soon as a majority of its finishers are current members, even while the round is still in progress, and once rounds can be cancelled, completions of a cancelled round would still count unless the aggregation gains a status filter.
+
 Both halves described above are implemented and feed round-starting today: the hard club-level exclusion is a majority-of-current-finishers aggregation over each club's round completions (decaying automatically as members leave, per the rule above), and the familiarity penalty is applied in the candidate weighting formula (see [Reading Round Candidate Selection](Reading-Round-Candidate-Selection)). What remains is the display work: exposing the completed/excluded state as a field and filter on the club catalog view, which hasn't been built yet.

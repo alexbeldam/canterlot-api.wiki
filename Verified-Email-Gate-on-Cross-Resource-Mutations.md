@@ -22,7 +22,11 @@ Two actions are exempt even though they touch a resource other than the caller's
 - **Club:** create a club, update club settings, dissolve a club, approve or reject a pending join request, create an invite, remove a member, change a member's role, start or reclaim an ownership transfer.
 - **Catalog:** suggest a book to a club, remove a book from a club's catalog.
 - **Invites:** accept an invite.
-- **Reading Rounds & Voting** (once built): casting a vote, setting candidates, and starting or modifying a reading round all mutate a shared resource other members are affected by, and must be gated the same way.
+- **Reading Rounds & Voting:** starting a round, finalizing it, and (once built) casting a vote, setting candidates, and modifying a round all mutate a shared resource other members are affected by, and must be gated the same way. Marking yourself finished on a round is self-directed and follows the same exemption as marking a book read.
+
+## Current state
+
+Not enforced on any route yet. The gate's dependencies (`get_verified_user_id` and `get_verified_user`) and the `EMAIL_NOT_VERIFIED` (`403`) error already exist, but no router uses them.
 
 ## Endpoints explicitly exempt
 
